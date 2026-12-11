@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tribuna — Billetterie 3D</title>
+    <meta name="description" content="Choisissez votre place dans le stade en 3D et voyez le terrain depuis votre siège avant d’acheter." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Stade en 3D"></canvas>
+
+    <div id="loader"><div class="spinner"></div><p>Construction du Stade Abdoulaye Wade…</p></div>
+
+    <header class="topbar">
+      <div class="left">
+        <div class="brand-row"><div class="brand">TRIBUNA<span>.</span></div><span class="demo-pill" title="Démonstration sans lien avec la FSF ni avec le stade">Démo – billetterie fictive</span></div>
+        <div class="event glass" id="event"></div>
+      </div>
+      <div class="right">
+        <button class="cart-btn glass" id="cart-btn" aria-label="Ouvrir le panier">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 4h2l2.4 10.2A2 2 0 0 0 9.3 16H18a2 2 0 0 0 1.9-1.4L22 8H6.2L5.6 5.4A2 2 0 0 0 3.7 4H3zm6 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+          Panier <span class="count" id="cart-count">0</span>
+        </button>
+        <button class="ext-btn glass" id="ext-btn">Vue extérieure</button>
+        <button class="ext-btn light-btn glass" id="light-btn" aria-pressed="false">Façade : tricolore</button>
+        <ul class="legend glass" id="legend"></ul>
+      </div>
+    </header>
+
+    <button class="skip-btn glass" id="skip-intro" hidden>Passer l’intro →</button>
+    <button class="back-btn glass" id="back-btn" hidden>← Vue d’ensemble</button>
+    <p class="hint" id="hint">Survolez le stade et cliquez sur une section pour choisir votre place</p>
+    <p class="hint seat-hint" id="seat-hint" hidden>Faites glisser pour regarder autour de vous</p>
+
+    <div class="tooltip glass" id="tooltip" hidden></div>
+
+    <aside class="panel glass" id="panel" hidden>
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow" id="p-tier"></span>
+          <h2 id="p-title"></h2>
+        </div>
+        <span class="badge" id="p-badge"></span>
+        <button class="icon-btn" id="p-close" aria-label="Fermer">✕</button>
+      </div>
+      <div id="loge-info" class="loge-info"></div>
+      <div class="seat-info seat-only">
+        <div><span>Rang</span><strong id="p-row">—</strong></div>
+        <div><span>Siège</span><strong id="p-seat">—</strong></div>
+        <div><span>Prix unitaire</span><strong id="p-price">—</strong></div>
+      </div>
+      <div class="seatmap-wrap seat-only">
+        <div class="seatmap" id="seatmap"></div>
+        <div class="pitch-label">TERRAIN</div>
+      </div>
+      <div class="seatmap-legend seat-only">
+        <span><i class="dot free"></i>Libre</span>
+        <span><i class="dot selected"></i>Votre choix</span>
+        <span><i class="dot sold"></i>Vendu</span>
+        <span><i class="dot cart"></i>Au panier</span>
+      </div>
+      <div class="qty seat-only">
+        <span>Billets côte à côte</span>
+        <div class="stepper">
+          <button id="qty-minus" aria-label="Moins">−</button>
+          <strong id="qty">1</strong>
+          <button id="qty-plus" aria-label="Plus">+</button>
+        </div>
+      </div>
+      <p class="note seat-only" id="p-note"></p>
+    </aside>
+
+    <div class="cta" id="cta" hidden>
+      <div class="cta-total">
+        <span id="cta-label">Total</span>
+        <strong id="cta-total">0 FCFA</strong>
+      </div>
+      <button class="cta-btn" id="add-btn">Ajouter au panier</button>
+    </div>
+
+    <div class="drawer-backdrop" id="backdrop" hidden></div>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <h2 id="drawer-title">Votre panier</h2>
+        <button class="icon-btn" id="drawer-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
