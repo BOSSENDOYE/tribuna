@@ -800,7 +800,6 @@ drawerBody.addEventListener('click', (e) => {
     updateCartCount();
     renderPanel();
     renderDrawer('done', order);
-    ambience.cheer();
   } else if (el.id === 'see-tickets') {
     closeDrawer();
     openTickets(el.dataset.order);
@@ -812,7 +811,7 @@ drawerBody.addEventListener('click', (e) => {
 let soundOn = localStorage.getItem('tribuna.sound') !== 'off';
 const soundBtn = $('#sound-btn');
 function renderSoundBtn() {
-  soundBtn.textContent = soundOn ? '🔊 Ambiance' : '🔇 Ambiance';
+  soundBtn.textContent = soundOn ? '🔊 Musique' : '🔇 Musique';
   soundBtn.setAttribute('aria-pressed', String(soundOn));
   soundBtn.title = (soundOn ? 'Couper le son' : 'Activer le son') + ' · Musique : « Générique Gaïndé Yi » de @zoom_beat';
 }

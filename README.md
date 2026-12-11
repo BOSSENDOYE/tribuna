@@ -38,14 +38,10 @@ Reconstruit d’après des photos du stade et la description de l’architecte (
   « Mes billets » les affiche, « Imprimer / PDF » les imprime. Ils sont gardés dans le navigateur
   (localStorage) : à la visite suivante, leurs places restent vendues. « Effacer les billets de démo »
   libère tout. Chaque billet porte la mention « BILLET DE DÉMONSTRATION — NON VALABLE ».
-- **Ambiance sonore** : rumeur de la foule, tambours sabar, vuvuzelas et clameurs, générés dans le
-  navigateur (Web Audio, `src/audio.ts`) : aucun fichier audio, aucun droit d’auteur. Le son démarre
-  au premier clic (règle des navigateurs). Il est étouffé à l’extérieur, monte en entrant dans le stade,
-  et une clameur salue chaque commande. Le bouton « 🔊 Ambiance » le coupe (choix mémorisé).
-- **Musique** : « Générique Gaïndé Yi », composé par @zoom_beat (TikTok), joué en boucle sous la foule
-  (`public/music/zoom-beat.mp4`, seul le son est utilisé). Tous les droits sur ce morceau appartiennent
-  à son auteur ; il est utilisé ici sous la responsabilité du propriétaire du dépôt. Les tambours
-  générés se taisent quand la musique joue.
+- **Musique** : « Générique Gaïndé Yi », composé par @zoom_beat (TikTok), joué en boucle
+  (`public/music/zoom-beat.mp4`, seul le son est utilisé). Elle démarre au premier clic (règle des
+  navigateurs), est étouffée vue de l’extérieur et pleine dans le stade ; le bouton « 🔊 Musique » la coupe. Tous les droits sur ce morceau appartiennent
+  à son auteur ; il est utilisé ici sous la responsabilité du propriétaire du dépôt.
 - **Abords** : grande esplanade avec de nombreux lampadaires, grand parking couvert d’ombrières
   solaires, autoroute avec des traînées de phares, bâtiments bas et lumières de Diamniadio au loin.
 
