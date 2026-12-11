@@ -8,6 +8,8 @@ export interface Ambience {
   setEnabled(on: boolean): void;
   setMode(m: SoundMode): void;
   readonly started: boolean;
+  /** Vrai quand la musique joue réellement (le navigateur ne l'a pas bloquée). */
+  readonly playing: boolean;
 }
 
 export interface AmbienceOptions {
@@ -43,6 +45,9 @@ export function createAmbience(opts: AmbienceOptions): Ambience {
     get started() {
       return !!ctx;
     },
+    get playing() {
+      return !!ctx && ctx.state === 'running' && !!el && !el.paused;
+    },
     start() {
       if (ctx) {
         if (ctx.state === 'suspended') void ctx.resume();
@@ -51,7 +56,11 @@ export function createAmbience(opts: AmbienceOptions): Ambience {
       }
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
+      // iPhone : jouer même quand le bouton silencieux est activé (iOS 17+)
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession) nav.audioSession.type = 'playback';
       ctx = new AC();
+      void ctx.resume();
       el = new Audio(opts.musicUrl);
       el.loop = true;
       el.preload = 'auto';

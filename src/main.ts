@@ -816,22 +816,28 @@ function renderSoundBtn() {
   soundBtn.title = (soundOn ? 'Couper le son' : 'Activer le son') + ' · Musique : « Générique Gaïndé Yi » de @zoom_beat';
 }
 soundBtn.addEventListener('click', () => {
+  // si le son est « activé » mais que le navigateur l'a bloqué, le bouton le lance au lieu de le couper
+  if (soundOn && !ambience.playing) {
+    ambience.start();
+    ambience.setEnabled(true);
+    return;
+  }
   soundOn = !soundOn;
   localStorage.setItem('tribuna.sound', soundOn ? 'on' : 'off');
   if (soundOn) ambience.start();
   ambience.setEnabled(soundOn);
   renderSoundBtn();
 });
-window.addEventListener(
-  'pointerdown',
-  () => {
-    if (soundOn && !ambience.started) {
-      ambience.start();
-      ambience.setEnabled(true);
-    }
-  },
-  { capture: true },
-);
+// Le son ne peut démarrer qu'après un vrai geste : sur téléphone c'est la fin du toucher
+// (touchend / pointerup), pas son début. On réessaie à chaque geste tant que ça ne joue pas.
+const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+function unlockSound() {
+  // reste à l'écoute : au retour sur l'onglet, le téléphone peut avoir remis le son en pause
+  if (!soundOn || ambience.playing) return;
+  ambience.start();
+  ambience.setEnabled(true);
+}
+for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, unlockSound, true);
 renderSoundBtn();
 
 // ---------- Mes billets ----------
