@@ -12,22 +12,31 @@ export interface Ambience {
   readonly started: boolean;
 }
 
-export function createAmbience(): Ambience {
+export interface AmbienceOptions {
+  /** Musique jouée en boucle sous la foule (fichier audio ou vidéo : seul le son est utilisé). */
+  musicUrl?: string;
+}
+
+export function createAmbience(opts: AmbienceOptions = {}): Ambience {
   let ctx: AudioContext | null = null;
   let master: GainNode;
   let muffle: BiquadFilterNode;
   let crowdGain: GainNode;
   let drumBus: GainNode;
   let hornBus: GainNode;
+  let crowdBus: GainNode;
   let noise: AudioBuffer;
   let enabled = true;
   let mode: SoundMode = 'exterior';
   let timer = 0;
+  let musicGain: GainNode | null = null;
+  let musicEl: HTMLAudioElement | null = null;
+  const hasMusic = !!opts.musicUrl;
 
-  const MIX: Record<SoundMode, { cut: number; vol: number; drums: number; horns: number }> = {
-    exterior: { cut: 650, vol: 0.45, drums: 0.5, horns: 0.35 },
-    overview: { cut: 5000, vol: 0.55, drums: 0.8, horns: 0.6 },
-    seat: { cut: 12000, vol: 0.7, drums: 1, horns: 0.8 },
+  const MIX: Record<SoundMode, { cut: number; vol: number; drums: number; horns: number; crowd: number; music: number }> = {
+    exterior: { cut: 650, vol: 0.5, drums: 0.5, horns: 0.35, crowd: 1, music: 1 },
+    overview: { cut: 5000, vol: 0.55, drums: 0.8, horns: 0.6, crowd: 0.6, music: 0.9 },
+    seat: { cut: 12000, vol: 0.7, drums: 1, horns: 0.8, crowd: 0.8, music: 0.7 },
   };
 
   function makeNoise(c: AudioContext) {
@@ -52,7 +61,8 @@ export function createAmbience(): Ambience {
   function buildCrowd(c: AudioContext) {
     crowdGain = c.createGain();
     crowdGain.gain.value = 0.9;
-    crowdGain.connect(muffle);
+    crowdBus = c.createGain();
+    crowdGain.connect(crowdBus).connect(muffle);
     for (const [f, q, g] of [[350, 0.8, 0.9], [800, 1.2, 0.7], [1600, 1.5, 0.35], [2800, 2, 0.15]] as const) {
       const src = c.createBufferSource();
       src.buffer = noise;
@@ -188,8 +198,11 @@ export function createAmbience(): Ambience {
     const t = ctx.currentTime;
     muffle.frequency.setTargetAtTime(m.cut, t, ramp / 3);
     master.gain.setTargetAtTime(enabled ? m.vol : 0, t, enabled ? ramp / 3 : 0.08);
-    drumBus.gain.setTargetAtTime(m.drums * 0.55, t, ramp / 3);
-    hornBus.gain.setTargetAtTime(m.horns, t, ramp / 3);
+    // avec la musique, les tambours générés se taisent (ils ne seraient pas au même tempo)
+    drumBus.gain.setTargetAtTime(hasMusic ? 0 : m.drums * 0.55, t, ramp / 3);
+    hornBus.gain.setTargetAtTime(m.horns * (hasMusic ? 0.5 : 1), t, ramp / 3);
+    musicGain?.gain.setTargetAtTime(m.music, t, ramp / 3);
+    crowdBus.gain.setTargetAtTime(hasMusic ? m.crowd * 0.55 : 1, t, ramp / 3);
   }
 
   return {
@@ -219,6 +232,20 @@ export function createAmbience(): Ambience {
       hornBus = ctx.createGain();
       hornBus.connect(muffle);
       buildCrowd(ctx);
+      if (opts.musicUrl) {
+        // la musique n'est pas étouffée à l'extérieur comme la foule : elle passe par sa propre voie
+        const el = new Audio(opts.musicUrl);
+        el.loop = true;
+        el.preload = 'auto';
+        musicGain = ctx.createGain();
+        musicGain.gain.value = 0;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 16000;
+        ctx.createMediaElementSource(el).connect(lp).connect(musicGain).connect(master);
+        void el.play().catch(() => {});
+        musicEl = el;
+      }
       nextStep = ctx.currentTime + 0.3;
       nextHorn = ctx.currentTime + 2;
       nextCheer = ctx.currentTime + 8;
@@ -227,15 +254,23 @@ export function createAmbience(): Ambience {
       // évite que le son continue dans un onglet en arrière-plan
       document.addEventListener('visibilitychange', () => {
         if (!ctx) return;
-        if (document.hidden) void ctx.suspend();
-        else if (enabled) void ctx.resume();
+        if (document.hidden) {
+          void ctx.suspend();
+          musicEl?.pause();
+        } else if (enabled) {
+          void ctx.resume();
+          void musicEl?.play().catch(() => {});
+        }
       });
       void timer;
     },
     setEnabled(on) {
       enabled = on;
       if (!ctx) return;
-      if (on) void ctx.resume();
+      if (on) {
+        void ctx.resume();
+        void musicEl?.play().catch(() => {});
+      } else musicEl?.pause();
       applyMix(0.6);
     },
     setMode(m) {

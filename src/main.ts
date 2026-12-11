@@ -28,7 +28,8 @@ function createRenderer() {
   }
 }
 const renderer = createRenderer();
-const ambience = createAmbience();
+// Musique : « Générique Gaïndé Yi » de @zoom_beat (TikTok), jouée sous la foule.
+const ambience = createAmbience({ musicUrl: `${import.meta.env.BASE_URL}music/zoom-beat.mp4` });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -813,7 +814,7 @@ const soundBtn = $('#sound-btn');
 function renderSoundBtn() {
   soundBtn.textContent = soundOn ? '🔊 Ambiance' : '🔇 Ambiance';
   soundBtn.setAttribute('aria-pressed', String(soundOn));
-  soundBtn.title = soundOn ? 'Couper le son du stade' : 'Activer le son du stade';
+  soundBtn.title = (soundOn ? 'Couper le son' : 'Activer le son') + ' · Musique : « Générique Gaïndé Yi » de @zoom_beat';
 }
 soundBtn.addEventListener('click', () => {
   soundOn = !soundOn;

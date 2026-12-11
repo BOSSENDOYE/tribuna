@@ -42,6 +42,10 @@ Reconstruit d’après des photos du stade et la description de l’architecte (
   navigateur (Web Audio, `src/audio.ts`) : aucun fichier audio, aucun droit d’auteur. Le son démarre
   au premier clic (règle des navigateurs). Il est étouffé à l’extérieur, monte en entrant dans le stade,
   et une clameur salue chaque commande. Le bouton « 🔊 Ambiance » le coupe (choix mémorisé).
+- **Musique** : « Générique Gaïndé Yi », composé par @zoom_beat (TikTok), joué en boucle sous la foule
+  (`public/music/zoom-beat.mp4`, seul le son est utilisé). Tous les droits sur ce morceau appartiennent
+  à son auteur ; il est utilisé ici sous la responsabilité du propriétaire du dépôt. Les tambours
+  générés se taisent quand la musique joue.
 - **Abords** : grande esplanade avec de nombreux lampadaires, grand parking couvert d’ombrières
   solaires, autoroute avec des traînées de phares, bâtiments bas et lumières de Diamniadio au loin.
 
