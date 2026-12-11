@@ -8,6 +8,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import gsap from 'gsap';
 import { CATEGORIES, EVENT, LOGE, freeCount, generateLoges, generateSections, type Loge, type Seat, type Section } from './data';
 import { buildStadium } from './stadium';
+import { loadTickets, logeTicket, newOrderRef, renderTickets, saveTickets, seatTicket, type Ticket } from './tickets';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
@@ -36,6 +37,16 @@ const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerH
 
 const { sections, seats } = generateSections();
 const loges = generateLoges();
+// Billets déjà achetés lors d’une visite précédente : leurs places restent vendues.
+const tickets: Ticket[] = loadTickets();
+function applyTickets() {
+  for (const t of tickets) {
+    if (t.seatIndex !== undefined && seats[t.seatIndex]) seats[t.seatIndex].status = 'sold';
+    const l = loges.find((x) => x.id === t.logeId);
+    if (l) l.status = 'sold';
+  }
+}
+applyTickets();
 const stadium = buildStadium(scene, sections, seats, loges, { maxAniso: renderer.capabilities.getMaxAnisotropy(), mobile: isMobile });
 
 let composer: EffectComposer | null = null;
@@ -422,7 +433,8 @@ window.addEventListener('pointerup', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (drawer.classList.contains('open')) closeDrawer();
+    if (!ticketsOverlay.hidden) ticketsOverlay.hidden = true;
+    else if (drawer.classList.contains('open')) closeDrawer();
     else if (mode === 'seat' && !flying) goOverview();
   }
 });
@@ -731,8 +743,10 @@ function renderDrawer(view: DrawerView, ref = '') {
       <div class="check">✓</div>
       <p>Vos places pour <b>${EVENT.home} vs ${EVENT.away}</b> sont réservées.</p>
       <div class="ref">${ref}</div>
-      <p class="demo">Démonstration : aucun billet réel n’a été émis.</p>
-      <button class="cta-btn" id="done-close">Retour au stade</button>
+      <p>${tickets.filter((t) => t.order === ref).length} billet(s) électronique(s) avec QR code.</p>
+      <button class="cta-btn" id="see-tickets" data-order="${ref}">Voir mes billets</button>
+      <button class="link-btn" id="done-close">Retour au stade</button>
+      <p class="demo">Démonstration : ces billets ne sont pas valables pour entrer au stade.</p>
     </div>`;
 }
 
@@ -759,6 +773,17 @@ drawerBody.addEventListener('click', (e) => {
   if (el.id === 'go-pay') renderDrawer('pay');
   else if (el.id === 'back-cart') renderDrawer('cart');
   else if (el.id === 'confirm-pay') {
+    const holder = ($<HTMLInputElement>('#holder')?.value || '').trim().slice(0, 40) || 'Spectateur';
+    const order = newOrderRef();
+    let n = 0;
+    const issued: Ticket[] = [];
+    for (const it of cart) {
+      if (it.kind === 'loge') issued.push(logeTicket(order, ++n, it.loge, holder));
+      else for (const st of it.seats) issued.push(seatTicket(order, ++n, st, holder));
+    }
+    tickets.unshift(...issued);
+    saveTickets(tickets);
+    updateTicketsBtn();
     const sold = cart.flatMap((it) => (it.kind === 'seats' ? it.seats : []));
     for (const s of sold) s.status = 'sold';
     repaint(sold);
@@ -770,10 +795,50 @@ drawerBody.addEventListener('click', (e) => {
     cart.length = 0;
     updateCartCount();
     renderPanel();
-    const ref = 'TRB-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-    renderDrawer('done', ref);
+    renderDrawer('done', order);
+  } else if (el.id === 'see-tickets') {
+    closeDrawer();
+    openTickets(el.dataset.order);
   } else if (el.id === 'done-close') closeDrawer();
 });
+
+// ---------- Mes billets ----------
+const ticketsOverlay = $('#tickets-overlay');
+function updateTicketsBtn() {
+  const btn = $('#tickets-btn');
+  btn.hidden = tickets.length === 0;
+  $('#tickets-count').textContent = String(tickets.length);
+}
+async function openTickets(order?: string) {
+  const list = order ? tickets.filter((t) => t.order === order) : tickets;
+  $('#tickets-title').textContent = order ? `Commande ${order}` : `Mes billets (${tickets.length})`;
+  $('#tickets-all').hidden = !order || list.length === tickets.length;
+  ticketsOverlay.hidden = false;
+  await renderTickets($('#tickets-list'), list);
+}
+$('#tickets-btn').addEventListener('click', () => openTickets());
+$('#tickets-all').addEventListener('click', () => openTickets());
+$('#tickets-close').addEventListener('click', () => (ticketsOverlay.hidden = true));
+$('#tickets-print').addEventListener('click', () => window.print());
+$('#tickets-reset').addEventListener('click', () => {
+  if (!confirm('Effacer tous les billets de démonstration et libérer leurs places ?')) return;
+  for (const t of tickets) {
+    if (t.seatIndex !== undefined && seats[t.seatIndex]) seats[t.seatIndex].status = 'free';
+    const l = loges.find((x) => x.id === t.logeId);
+    if (l) {
+      l.status = 'free';
+      stadium.setLogeState(l, l === selectedLoge ? 'selected' : 'none');
+    }
+  }
+  repaint(seats);
+  tickets.length = 0;
+  saveTickets(tickets);
+  updateTicketsBtn();
+  renderPanel();
+  ticketsOverlay.hidden = true;
+  toast('Billets de démonstration effacés');
+});
+updateTicketsBtn();
 
 // ---------- Boucle ----------
 function onResize() {

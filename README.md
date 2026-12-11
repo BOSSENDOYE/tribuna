@@ -33,6 +33,11 @@ Reconstruit d’après des photos du stade et la description de l’architecte (
   de la loge présidentielle (non réservable). Une loge se réserve entière : 12 personnes,
   1 500 000 FCFA, avec buffet, salon VIP et parking. Un clic sur une loge place la caméra sur son balcon ;
   les loges déjà réservées sont éteintes.
+- **Billets électroniques** : après le paiement fictif, chaque place (ou loge) reçoit un billet
+  avec un QR code, la porte d’accès, la section, le rang, le siège et le nom du titulaire.
+  « Mes billets » les affiche, « Imprimer / PDF » les imprime. Ils sont gardés dans le navigateur
+  (localStorage) : à la visite suivante, leurs places restent vendues. « Effacer les billets de démo »
+  libère tout. Chaque billet porte la mention « BILLET DE DÉMONSTRATION — NON VALABLE ».
 - **Abords** : grande esplanade avec de nombreux lampadaires, grand parking couvert d’ombrières
   solaires, autoroute avec des traînées de phares, bâtiments bas et lumières de Diamniadio au loin.
 
