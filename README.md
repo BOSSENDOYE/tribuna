@@ -38,6 +38,10 @@ Reconstruit d’après des photos du stade et la description de l’architecte (
   « Mes billets » les affiche, « Imprimer / PDF » les imprime. Ils sont gardés dans le navigateur
   (localStorage) : à la visite suivante, leurs places restent vendues. « Effacer les billets de démo »
   libère tout. Chaque billet porte la mention « BILLET DE DÉMONSTRATION — NON VALABLE ».
+- **Ambiance sonore** : rumeur de la foule, tambours sabar, vuvuzelas et clameurs, générés dans le
+  navigateur (Web Audio, `src/audio.ts`) : aucun fichier audio, aucun droit d’auteur. Le son démarre
+  au premier clic (règle des navigateurs). Il est étouffé à l’extérieur, monte en entrant dans le stade,
+  et une clameur salue chaque commande. Le bouton « 🔊 Ambiance » le coupe (choix mémorisé).
 - **Abords** : grande esplanade avec de nombreux lampadaires, grand parking couvert d’ombrières
   solaires, autoroute avec des traînées de phares, bâtiments bas et lumières de Diamniadio au loin.
 

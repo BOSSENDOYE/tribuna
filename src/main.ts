@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import gsap from 'gsap';
 import { CATEGORIES, EVENT, LOGE, freeCount, generateLoges, generateSections, type Loge, type Seat, type Section } from './data';
+import { createAmbience } from './audio';
 import { buildStadium } from './stadium';
 import { loadTickets, logeTicket, newOrderRef, renderTickets, saveTickets, seatTicket, type Ticket } from './tickets';
 
@@ -27,6 +28,7 @@ function createRenderer() {
   }
 }
 const renderer = createRenderer();
+const ambience = createAmbience();
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -485,6 +487,7 @@ function renderTooltip() {
 }
 
 function updateModeUi() {
+  ambience.setMode(mode);
   $('#back-btn').hidden = mode !== 'seat';
   $('#hint').hidden = mode === 'seat';
   $('#hint').textContent =
@@ -796,11 +799,40 @@ drawerBody.addEventListener('click', (e) => {
     updateCartCount();
     renderPanel();
     renderDrawer('done', order);
+    ambience.cheer();
   } else if (el.id === 'see-tickets') {
     closeDrawer();
     openTickets(el.dataset.order);
   } else if (el.id === 'done-close') closeDrawer();
 });
+
+// ---------- Son d'ambiance ----------
+// Activé par défaut ; démarre au premier clic (les navigateurs bloquent le son avant un geste).
+let soundOn = localStorage.getItem('tribuna.sound') !== 'off';
+const soundBtn = $('#sound-btn');
+function renderSoundBtn() {
+  soundBtn.textContent = soundOn ? '🔊 Ambiance' : '🔇 Ambiance';
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.title = soundOn ? 'Couper le son du stade' : 'Activer le son du stade';
+}
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  localStorage.setItem('tribuna.sound', soundOn ? 'on' : 'off');
+  if (soundOn) ambience.start();
+  ambience.setEnabled(soundOn);
+  renderSoundBtn();
+});
+window.addEventListener(
+  'pointerdown',
+  () => {
+    if (soundOn && !ambience.started) {
+      ambience.start();
+      ambience.setEnabled(true);
+    }
+  },
+  { capture: true },
+);
+renderSoundBtn();
 
 // ---------- Mes billets ----------
 const ticketsOverlay = $('#tickets-overlay');
